@@ -1,0 +1,372 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>鎶撶墰鍒╁櫒</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #667085;
+      --line: #d9e2ef;
+      --primary: #d9232e;
+      --primary-dark: #b91c26;
+      --gold: #c58b2b;
+      --danger: #b42318;
+      --ok: #087443;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 14%, rgba(217, 35, 46, .13), transparent 30%),
+        radial-gradient(circle at 80% 12%, rgba(197, 139, 43, .16), transparent 26%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 58%, #edf2f7 100%);
+    }
+    .page {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .card {
+      width: min(100%, 420px);
+      padding: 30px 24px 22px;
+      border: 1px solid rgba(17, 24, 39, .08);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 20px 55px rgba(15, 23, 42, .13);
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .mark {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fff7e8, #ffffff);
+      border: 1px solid rgba(197, 139, 43, .28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 12px 28px rgba(197,139,43,.18);
+      overflow: hidden;
+    }
+    .mark span {
+      color: var(--primary);
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    h1 {
+      margin: 16px 0 6px;
+      font-size: 30px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      margin: 18px 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .tab {
+      height: 42px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 8px 20px rgba(217, 35, 46, .22);
+    }
+    form { display: none; }
+    form.active { display: block; }
+    label {
+      display: block;
+      margin: 12px 0 7px;
+      color: #344054;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0 14px;
+      background: #fff;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    input:focus {
+      border-color: rgba(217,35,46,.62);
+      box-shadow: 0 0 0 4px rgba(217,35,46,.1);
+    }
+    .hint {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 0;
+      color: #475467;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .remember-row input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+    .submit {
+      width: 100%;
+      height: 50px;
+      margin-top: 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(217,35,46,.2);
+    }
+    .submit:hover { background: var(--primary-dark); }
+    .submit:disabled {
+      cursor: wait;
+      opacity: .65;
+      box-shadow: none;
+    }
+    .msg {
+      min-height: 22px;
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .msg.error { color: var(--danger); }
+    .msg.ok { color: var(--ok); }
+    .foot {
+      margin-top: 12px;
+      color: #98a2b3;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    @media (max-width: 460px) {
+      .page {
+        align-items: flex-start;
+        padding: max(18px, env(safe-area-inset-top)) 14px 22px;
+      }
+      .card {
+        margin-top: 10px;
+        padding: 24px 18px 20px;
+        border-radius: 16px;
+      }
+      .mark {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+      }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card" aria-label="鐧诲綍娉ㄥ唽">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"><span>鐗?/span></div>
+        <h1>鎶撶墰鍒╁櫒</h1>
+        <p class="subtitle">鐧诲綍鍚庢煡鐪嬬洃鎺х湅鏉裤€佽偂绁ㄦ睜鍜?AI 鎶曢【涓彴</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="loginTab" type="button">鐧诲綍</button>
+        <button class="tab" id="registerTab" type="button">娉ㄥ唽</button>
+      </div>
+
+      <form id="loginForm" class="active">
+        <label for="loginAccount">璐﹀彿</label>
+        <input id="loginAccount" autocomplete="username" required>
+        <label for="loginPassword">瀵嗙爜</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+        <label class="remember-row" for="rememberAccount">
+          <input id="rememberAccount" type="checkbox" checked>
+          <span>璁颁綇璐﹀彿</span>
+        </label>
+        <button class="submit" type="submit">杩涘叆绯荤粺</button>
+      </form>
+
+      <form id="registerForm">
+        <label for="registerAccount">璐﹀彿</label>
+        <input id="registerAccount" autocomplete="username" required>
+        <label for="registerPassword">瀵嗙爜</label>
+        <input id="registerPassword" type="password" autocomplete="new-password" minlength="8" placeholder="鑷冲皯8浣? required>
+        <div class="hint">瀵嗙爜鑷冲皯 8 浣嶏紝寤鸿鍖呭惈瀛楁瘝鍜屾暟瀛椼€?/div>
+        <label for="displayName">鍚嶇О</label>
+        <input id="displayName" autocomplete="name">
+        <button class="submit" type="submit">鍒涘缓璐﹀彿</button>
+      </form>
+
+      <div id="message" class="msg"></div>
+      <div class="foot">鎶曡祫鏈夐闄╋紝鍐崇瓥闇€璋ㄦ厧</div>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const nextUrl = params.get("next") || "/index.html";
+    const reason = params.get("reason") || "";
+    const deviceKey = "mx_device_id";
+    const accountKey = "mx_saved_account";
+    let deviceId = localStorage.getItem(deviceKey);
+    if (!deviceId) {
+      deviceId = "web-" + crypto.randomUUID();
+      localStorage.setItem(deviceKey, deviceId);
+    }
+    const deviceName = navigator.userAgent.slice(0, 160);
+
+    const loginTab = document.getElementById("loginTab");
+    const registerTab = document.getElementById("registerTab");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const loginAccount = document.getElementById("loginAccount");
+    const rememberAccount = document.getElementById("rememberAccount");
+
+    const savedAccount = localStorage.getItem(accountKey) || "";
+    if (savedAccount) loginAccount.value = savedAccount;
+
+    function setMode(mode) {
+      const isLogin = mode === "login";
+      loginTab.classList.toggle("active", isLogin);
+      registerTab.classList.toggle("active", !isLogin);
+      loginForm.classList.toggle("active", isLogin);
+      registerForm.classList.toggle("active", !isLogin);
+      setMessage("");
+    }
+
+    function setMessage(text, type = "") {
+      message.textContent = text;
+      message.className = "msg " + type;
+    }
+
+    async function postJson(url, body) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        credentials: "include",
+        body: JSON.stringify(body || {})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.ok === false) {
+        const error = new Error(data.message || "璇锋眰澶辫触");
+        error.code = data.code || "";
+        throw error;
+      }
+      return data;
+    }
+
+    async function submitForm(form, url, body) {
+      const button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      setMessage("姝ｅ湪澶勭悊...", "ok");
+      try {
+        await postJson(url, body);
+        if (url === "/api/auth/login") {
+          if (rememberAccount.checked) localStorage.setItem(accountKey, body.account || "");
+          else localStorage.removeItem(accountKey);
+        }
+        setMessage("鐧诲綍鎴愬姛锛屾鍦ㄨ繘鍏?..", "ok");
+        location.href = nextUrl;
+      } catch (err) {
+        const text = err.code === "license_expired"
+          ? "璇曠敤宸插埌鏈燂紝璇疯仈绯荤鐞嗗憳缁垂鍚庣户缁娇鐢?
+          : (err.message || String(err));
+        setMessage(text, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    loginTab.addEventListener("click", () => setMode("login"));
+    registerTab.addEventListener("click", () => setMode("register"));
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      submitForm(loginForm, "/api/auth/login", {
+        account: document.getElementById("loginAccount").value,
+        password: document.getElementById("loginPassword").value,
+        deviceId,
+        deviceName
+      });
+    });
+
+    registerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const password = document.getElementById("registerPassword").value;
+      if (password.length < 8) {
+        setMessage("瀵嗙爜鑷冲皯闇€瑕?8 浣?, "error");
+        return;
+      }
+      submitForm(registerForm, "/api/auth/register", {
+        account: document.getElementById("registerAccount").value,
+        password,
+        displayName: document.getElementById("displayName").value,
+        deviceId,
+        deviceName
+      });
+    });
+
+    fetch("/api/auth/me", {credentials: "include"})
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => {
+        if (data && data.ok) location.href = nextUrl;
+      })
+      .catch(() => {});
+
+    if (reason === "license_expired") {
+      setMessage("璇曠敤宸插埌鏈燂紝璇疯仈绯荤鐞嗗憳缁垂鍚庣户缁娇鐢?, "error");
+    }
+  </script>
+  <script src="/app_update.js" defer></script>
+</body>
+</html>
+
+

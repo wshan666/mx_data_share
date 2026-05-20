@@ -1,0 +1,124 @@
+﻿name: ios-shell-build-unsigned
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mobile_shell/**"
+      - ".github/workflows/ios-shell-build-unsigned.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-shell-unsigned:
+    runs-on: macos-14
+    env:
+      APP_REMOTE_URL: https://YOUR_DOMAIN.example.com/panel.html#overview
+      ALIYUN_HOST: ${{ secrets.ALIYUN_HOST }}
+      ALIYUN_PORT: ${{ secrets.ALIYUN_PORT }}
+      ALIYUN_USER: ${{ secrets.ALIYUN_USER }}
+      ALIYUN_PATH: ${{ secrets.ALIYUN_PATH }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute app version
+        id: app_version
+        shell: bash
+        run: |
+          APP_MARKETING_VERSION="$(TZ=Asia/Shanghai date +'%Y.%-m.%-d')"
+          APP_BUILD_NUMBER="${GITHUB_RUN_NUMBER}"
+          echo "APP_MARKETING_VERSION=$APP_MARKETING_VERSION" >> "$GITHUB_ENV"
+          echo "APP_BUILD_NUMBER=$APP_BUILD_NUMBER" >> "$GITHUB_ENV"
+          echo "marketing=$APP_MARKETING_VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$APP_BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile_shell/package-lock.json
+
+      - name: Install dependencies
+        working-directory: mobile_shell
+        run: npm ci
+
+      - name: Prepare web shell
+        working-directory: mobile_shell
+        run: npm run prepare:web
+
+      - name: Prepare capacitor config
+        working-directory: mobile_shell
+        run: npm run prepare:remote
+
+      - name: Sync Capacitor iOS project
+        working-directory: mobile_shell
+        run: ./node_modules/.bin/capacitor sync ios
+
+      - name: Resolve Swift packages
+        working-directory: mobile_shell/ios/App
+        run: xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
+
+      - name: Build unsigned app
+        working-directory: mobile_shell/ios/App
+        run: |
+          set -eo pipefail
+          mkdir -p build/logs
+          xcodebuild -scheme App -configuration Release -project App.xcodeproj -destination "generic/platform=iOS" -derivedDataPath build/derived MARKETING_VERSION="$APP_MARKETING_VERSION" CURRENT_PROJECT_VERSION="$APP_BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" clean build | tee build/logs/xcodebuild.log
+          mkdir -p build/output/Payload
+          cp -R build/derived/Build/Products/Release-iphoneos/App.app build/output/Payload/
+          cd build/output
+          /usr/bin/zip -qry ChipMonitor-unsigned.ipa Payload
+
+      - name: Print Xcode failure summary
+        if: ${{ failure() }}
+        working-directory: mobile_shell/ios/App
+        run: |
+          echo "Last 200 lines from xcodebuild.log:"
+          tail -n 200 build/logs/xcodebuild.log || true
+          echo
+          echo "Extracted error lines:"
+          grep -n " error: " build/logs/xcodebuild.log || true
+          echo
+          echo "Products directory:"
+          find build/derived/Build/Products -maxdepth 3 -type f | sort || true
+
+      - name: Upload xcodebuild log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chipmonitor-ios-xcodebuild-log
+          path: mobile_shell/ios/App/build/logs/xcodebuild.log
+
+      - name: Upload ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chipmonitor-ios-ipa-unsigned
+          path: mobile_shell/ios/App/build/output/ChipMonitor-unsigned.ipa
+
+      - name: Publish unsigned IPA release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: chipmonitor-ios-unsigned-latest
+          name: ChipMonitor iOS Unsigned v${{ env.APP_MARKETING_VERSION }} (${{ env.APP_BUILD_NUMBER }})
+          artifacts: mobile_shell/ios/App/build/output/ChipMonitor-unsigned.ipa
+          artifactErrorsFailBuild: true
+          allowUpdates: true
+          replacesArtifacts: true
+          removeArtifacts: true
+          prerelease: true
+
+      - name: Sync ipa to Aliyun test server
+        if: ${{ env.ALIYUN_HOST != '' && env.ALIYUN_USER != '' && env.ALIYUN_PATH != '' }}
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.ALIYUN_HOST }}
+          username: ${{ secrets.ALIYUN_USER }}
+          password: ${{ secrets.ALIYUN_PASSWORD }}
+          port: ${{ secrets.ALIYUN_PORT }}
+          source: "mobile_shell/ios/App/build/output/ChipMonitor-unsigned.ipa"
+          target: ${{ secrets.ALIYUN_PATH }}
+
+

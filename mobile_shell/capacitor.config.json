@@ -1,0 +1,17 @@
+﻿{
+  "appId": "com.openclaw.chipmonitor",
+  "appName": "鎶撶墰鍒╁櫒",
+  "webDir": "web",
+  "server": {
+    "url": "https://YOUR_DOMAIN.example.com/panel.html#overview",
+    "cleartext": false,
+    "allowNavigation": [
+      "*"
+    ]
+  },
+  "ios": {
+    "contentInset": "always"
+  }
+}
+
+

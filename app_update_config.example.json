@@ -1,0 +1,13 @@
+﻿{
+  "enabled": true,
+  "prompt_enabled": true,
+  "source_name": "Laoli搴旂敤婧?,
+  "app_name": "鎶撶墰鍒╁櫒",
+  "force_update": true,
+  "min_build": 0,
+  "message": "鍙戠幇鏂扮増鏈紝闇€瑕佹洿鏂板悗缁х画浣跨敤銆傝鑷冲叏鑳界 Laoli搴旂敤婧?涓嬭浇鏇存柊杞欢銆?,
+  "download_hint": "璇锋墦寮€鍏ㄨ兘绛撅紝杩涘叆 Laoli搴旂敤婧愶紝涓嬭浇骞惰鐩栧畨瑁呮渶鏂扮増銆?,
+  "repo_url": "https://YOUR_OTA_DOMAIN.example.com/ota/zhuaniu_repo.json"
+}
+
+

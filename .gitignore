@@ -1,0 +1,55 @@
+﻿__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+*.log
+logs/
+output/
+history/
+
+# Runtime secrets
+auth_store.json
+auth_store.json.tmp
+auth_admin_config.json
+agent_dashboard_config.json
+app_update_config.json
+
+# Generated data / business snapshots
+alerts_latest.json
+auction_snapshots.json
+board_hotspots.json
+chip_daily_selections.json
+chip_fixed_list.json
+chip_history.csv
+chip_monitor_*.csv
+chip_monitor_latest.csv
+chip_monitor_raw.json
+chip_watch_pool.json
+industry_hotspots.json
+intraday_snapshots.json
+kline_cache.json
+market_news.json
+morning_news.json
+panel_core_data.json
+panel_detail_klines.json
+panel_snapshots_data.json
+sent_startup_alerts.json
+stock_code_name_map.json
+stock_data.json
+stock_industry_map.json
+
+# Generated static pages with embedded data
+index.html
+panel.html
+news.html
+morning.html
+mx.html
+
+# Mobile build output
+mobile_shell/node_modules/
+mobile_shell/ios/App/build/
+mobile_shell/ios/App/App/public/
+mobile_shell/.capacitor/
+

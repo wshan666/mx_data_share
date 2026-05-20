@@ -1,0 +1,27 @@
+﻿{
+  "name": "mobile_shell",
+  "version": "1.0.6",
+  "description": "iOS shell for the 鎶撶墰鍒╁櫒 dashboard",
+  "private": true,
+  "scripts": {
+    "prepare:remote": "node scripts/prepare-remote-config.mjs",
+    "prepare:web": "node scripts/build-shell-page.mjs",
+    "cap:sync:ios": "npm run prepare:web && npm run prepare:remote && npx capacitor sync ios",
+    "open:ios": "npx capacitor open ios"
+  },
+  "keywords": [
+    "capacitor",
+    "ios",
+    "chip-monitor"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@capacitor/cli": "^8.3.4",
+    "@capacitor/core": "^8.3.4",
+    "@capacitor/ios": "^8.3.4"
+  }
+}
+
+

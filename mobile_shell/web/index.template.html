@@ -1,0 +1,110 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>鎶撶墰鍒╁櫒</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1220;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .wrap {
+      width: min(92vw, 620px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 40px rgba(2, 6, 23, 0.4);
+    }
+    h1 { margin: 0 0 10px; font-size: 24px; }
+    p { margin: 0 0 16px; color: #cbd5e1; line-height: 1.5; }
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      font-size: 12px;
+      color: #dbeafe;
+    }
+    .meta {
+      display: grid;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .meta div { font-size: 14px; }
+    .meta strong { margin-right: 6px; }
+    .actions {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      background: #1677ff;
+      color: white;
+      text-decoration: none;
+    }
+    .btn.secondary {
+      background: rgba(59, 130, 246, 0.16);
+      color: #dbeafe;
+      border: 1px solid rgba(96, 165, 250, 0.28);
+    }
+    .tip { margin-top: 12px; font-size: 12px; color: #94a3b8; }
+    @media (max-width: 560px) {
+      .actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>鎶撶墰鍒╁櫒 iOS Shell</h1>
+    <p>杩欐槸缁?iPhone 鍜?iPad 鐢ㄧ殑杞诲３鍏ュ彛锛岀湡姝ｇ殑琛屾儏銆佽偂绁ㄦ睜鍜岃祫璁兘浠庤繙绋嬬湅鏉垮姞杞姐€?/p>
+    <div class="badge-row">
+      <span class="badge">澹虫ā鏉跨増鏈?__APP_PACKAGE_VERSION__</span>
+      <span class="badge">杩滅▼鐪嬫澘宸插垏鍒?YOUR_DOMAIN.example.com</span>
+    </div>
+    <section class="meta">
+      <div><strong>褰撳墠杩滅▼鍦板潃</strong><span id="remote-url">__APP_REMOTE_URL__</span></div>
+      <div><strong>鐢ㄩ€?/strong>閫傚悎閫氳繃 GitHub Actions 鍑?unsigned IPA锛屽啀杩涚涓夋柟婧愬仛绛惧悕瀹夎銆?/div>
+    </section>
+    <div class="actions">
+      <a class="btn" href="__APP_REMOTE_URL__">鎵撳紑鐩戞帶鐪嬫澘</a>
+      <a class="btn secondary" href="https://YOUR_DOMAIN.example.com/index.html">鎵撳紑瀵艰埅椤?/a>
+      <a class="btn secondary" href="https://YOUR_DOMAIN.example.com/mx.html">鎵撳紑AI鎶曢【涓彴</a>
+    </div>
+    <div class="tip">姣忔 push 鍚庨兘浼氶噸鏂拌蛋 iOS 澹虫瀯寤猴紝瀹夎鍖呯増鏈浠?OTA 婧愰噷鐨勬棩鏈熷拰 build 鍙蜂负鍑嗐€?/div>
+  </main>
+</body>
+</html>
+
+

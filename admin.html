@@ -1,0 +1,417 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鐢ㄦ埛鎺堟潈绠＄悊</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#f3f5f7;color:#111827}
+.shell{max-width:1180px;margin:0 auto;padding:22px}
+.hero{background:#101828;color:#fff;border-radius:16px;padding:22px 24px;margin-bottom:16px}
+.hero h1{margin:0;font-size:26px}
+.hero p{margin:8px 0 0;color:#cbd5e1;font-size:13px;line-height:1.7}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 14px;border:0;border-radius:10px;background:#1677ff;color:#fff;text-decoration:none;font-size:13px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;color:#101828;border:1px solid #d0d5dd}
+.btn.warn{background:#fff1f0;color:#b42318}
+.btn.soft{background:#eef4ff;color:#0958d9}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.stat strong{display:block;font-size:24px;color:#101828}
+.stat span{display:block;margin-top:5px;font-size:12px;color:#667085}
+.panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(16,24,40,.08);margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:18px}
+.form-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:#667085}
+.field input,.field select,.field textarea{min-height:38px;border:1px solid #d0d5dd;border-radius:10px;padding:8px 10px;font-size:13px;background:#fff}
+.field textarea{min-height:92px;resize:vertical;line-height:1.6}
+.field.wide{grid-column:span 2}
+.table-wrap{overflow:auto;border:1px solid #e5e7eb;border-radius:12px}
+table{width:100%;min-width:1060px;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 12px;border-bottom:1px solid #eef2f6;text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:#f8fafc;color:#475467;font-weight:700;z-index:1}
+tr:last-child td{border-bottom:0}
+.account{font-weight:800;color:#101828}
+.sub{font-size:12px;color:#667085;line-height:1.45;margin-top:3px;max-width:260px;word-break:break-word}
+.pill{display:inline-flex;align-items:center;min-height:24px;padding:3px 9px;border-radius:999px;background:#f2f4f7;color:#344054;font-size:12px;font-weight:700}
+.pill.admin{background:#e6f4ff;color:#0958d9}
+.pill.expired{background:#fff1f0;color:#b42318}
+.pill.ok{background:#f6ffed;color:#237804}
+.row-actions{display:flex;gap:7px;flex-wrap:wrap}
+.row-actions .btn{min-height:32px;padding:6px 10px;border-radius:8px;font-size:12px}
+.message{font-size:13px;color:#475467;min-height:20px;margin-top:10px}
+.message.err{color:#b42318}
+.message.ok{color:#237804}
+.empty{padding:18px;color:#667085;text-align:center}
+@media(max-width:768px){.shell{padding:12px}.hero{padding:20px 18px;border-radius:14px}.hero h1{font-size:22px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}.panel{padding:14px}.top-actions .btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="hero">
+    <h1>鐢ㄦ埛鎺堟潈绠＄悊</h1>
+    <p>绠＄悊鍛樺彲鏌ョ湅娉ㄥ唽鐢ㄦ埛銆佹湁鏁堟湡銆佽澶囩粦瀹氬拰鐧诲綍鎯呭喌锛屽苟杩涜寤舵湡銆佸仠鐢ㄣ€佹敼濂楅銆佽В缁戣澶囩瓑鎿嶄綔銆?/p>
+    <div class="top-actions">
+      <a class="btn ghost" href="/index.html">杩斿洖棣栭〉</a>
+      <a class="btn ghost" href="/panel.html#overview">鐩戞帶鐪嬫澘</a>
+      <button class="btn" type="button" onclick="loadUsers()">鍒锋柊鐢ㄦ埛</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><strong id="statTotal">--</strong><span>娉ㄥ唽鐢ㄦ埛</span></div>
+    <div class="stat"><strong id="statActive">--</strong><span>鍚敤璐﹀彿</span></div>
+    <div class="stat"><strong id="statExpired">--</strong><span>宸插埌鏈?/span></div>
+    <div class="stat"><strong id="statSessions">--</strong><span>褰撳墠鐧诲綍浼氳瘽</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>App鍏憡</h2>
+    <div class="form-grid">
+      <div class="field wide"><label>鍏憡鏍囬</label><input id="announcementTitle" placeholder="渚嬪锛氭柊鐗堟湰鎻愰啋"></div>
+      <div class="field"><label>绾у埆</label><select id="announcementLevel"><option value="info">鏅€?/option><option value="success">鍒╁ソ</option><option value="warning">鎻愰啋</option><option value="danger">閲嶈</option></select></div>
+      <div class="field"><label>鐘舵€?/label><select id="announcementEnabled"><option value="true">鍚敤</option><option value="false">鍋滅敤</option></select></div>
+      <div class="field"><label>&nbsp;</label><button class="btn" type="button" onclick="saveAnnouncement()">鍙戝竷鍏憡</button></div>
+      <div class="field" style="grid-column:1 / -1"><label>鍏憡鍐呭</label><textarea id="announcementBody" placeholder="閫夎偂浠呬緵鍙傝€冿紝绁濇姇璧勯『鍒╋紒"></textarea></div>
+    </div>
+    <div class="sub" id="announcementMeta">鍏憡浼氭樉绀哄湪 App 鍜岀綉椤甸《閮紝鐢ㄦ埛鍙复鏃跺叧闂€?/div>
+    <div id="announcementMessage" class="message"></div>
+  </section>
+
+  <section class="panel">
+    <h2>鍒涘缓璐﹀彿</h2>
+    <div class="form-grid">
+      <div class="field wide"><label>璐﹀彿</label><input id="newAccount" placeholder="鎵嬫満鍙锋垨璐﹀彿"></div>
+      <div class="field wide"><label>瀵嗙爜</label><input id="newPassword" type="password" placeholder="鑷冲皯8浣?></div>
+      <div class="field"><label>瑙掕壊</label><select id="newRole"><option value="user">鐢ㄦ埛</option><option value="admin">绠＄悊鍛?/option></select></div>
+      <div class="field"><label>濂楅</label><select id="newPlan"><option value="trial">璇曠敤</option><option value="paid">姝ｅ紡</option><option value="internal">鍐呴儴</option></select></div>
+      <div class="field"><label>鏈夋晥鏈熻嚦</label><input id="newExpires" type="date"></div>
+      <div class="field"><label>&nbsp;</label><button class="btn" type="button" onclick="createUser()">鍒涘缓</button></div>
+    </div>
+    <div id="createMessage" class="message"></div>
+  </section>
+
+  <section class="panel">
+    <h2>鐢ㄦ埛鍒楄〃</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>璐﹀彿</th>
+            <th>鎺堟潈</th>
+            <th>璁惧</th>
+            <th>浣跨敤鐘跺喌</th>
+            <th>蹇嵎寤舵湡</th>
+            <th>璁剧疆</th>
+          </tr>
+        </thead>
+        <tbody id="userRows"><tr><td colspan="6" class="empty">姝ｅ湪鍔犺浇...</td></tr></tbody>
+      </table>
+    </div>
+    <div id="listMessage" class="message"></div>
+  </section>
+</div>
+
+<script>
+let users = [];
+let currentAnnouncement = null;
+
+function isoToDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function dateToChinaIso(dateValue) {
+  return `${dateValue}T23:59:59+08:00`;
+}
+
+function addDays(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return isoToDate(date.toISOString());
+}
+
+function setMessage(id, text, ok = true) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = `message ${text ? (ok ? 'ok' : 'err') : ''}`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function domKey(value) {
+  return btoa(unescape(encodeURIComponent(String(value)))).replace(/[^a-zA-Z0-9_-]/g, '');
+}
+
+function jsArg(value) {
+  return JSON.stringify(String(value)).replace(/</g, '\\u003c');
+}
+
+function renderStats() {
+  const total = users.length;
+  const active = users.filter(u => u.status === 'active').length;
+  const expired = users.filter(u => u.expired).length;
+  const sessions = users.reduce((sum, u) => sum + Number(u.active_sessions || 0), 0);
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statExpired').textContent = expired;
+  document.getElementById('statSessions').textContent = sessions;
+}
+
+function renderUsers() {
+  renderStats();
+  const tbody = document.getElementById('userRows');
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">鏆傛棤鐢ㄦ埛</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(user => {
+    const account = escapeHtml(user.account);
+    const accountRaw = String(user.account || '');
+    const key = domKey(accountRaw);
+    const arg = jsArg(accountRaw);
+    const roleText = user.is_admin ? '绠＄悊鍛? : '鐢ㄦ埛';
+    const statusText = user.status === 'active' ? '鍚敤' : '鍋滅敤';
+    const planText = user.plan === 'trial' ? '璇曠敤' : (user.plan === 'internal' ? '鍐呴儴' : '姝ｅ紡');
+    const expiresDate = isoToDate(user.expires_at);
+    return `
+      <tr>
+        <td>
+          <div class="account">${account}</div>
+          <div class="sub">${escapeHtml(user.display_name || '')}</div>
+          <div class="sub">鍒涘缓锛?{escapeHtml(user.created_at || '--')}</div>
+        </td>
+        <td>
+          <span class="pill ${user.is_admin ? 'admin' : ''}">${roleText}</span>
+          <span class="pill ${user.expired ? 'expired' : 'ok'}">${user.expired ? '宸插埌鏈? : statusText}</span>
+          <div class="sub">濂楅锛?{planText}</div>
+          <div class="sub">鏈夋晥鏈燂細${escapeHtml(user.expires_at || '--')}</div>
+          <div class="sub">鍓╀綑锛?{user.days_left ?? '--'} 澶?/div>
+        </td>
+        <td>
+          <div>${user.bound_device_id ? '<span class="pill ok">宸茬粦瀹?/span>' : '<span class="pill">鏈粦瀹?/span>'}</div>
+          <div class="sub">${escapeHtml(user.bound_device_name || user.bound_device_id || '--')}</div>
+        </td>
+        <td>
+          <div class="sub">鏈€鍚庣櫥褰曪細${escapeHtml(user.last_login_at || '--')}</div>
+          <div class="sub">鐧诲綍娆℃暟锛?{Number(user.login_count || 0)}</div>
+          <div class="sub">褰撳墠浼氳瘽锛?{Number(user.active_sessions || 0)}</div>
+        </td>
+        <td>
+          <div class="row-actions">
+            <button class="btn soft" type="button" onclick="extendUser(${arg}, 7)">+7澶?/button>
+            <button class="btn soft" type="button" onclick="extendUser(${arg}, 30)">+30澶?/button>
+            <button class="btn soft" type="button" onclick="extendUser(${arg}, 365)">+365澶?/button>
+            <button class="btn warn" type="button" onclick="resetDevice(${arg})">瑙ｇ粦璁惧</button>
+          </div>
+        </td>
+        <td>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;min-width:260px">
+            <div class="field"><label>鏈夋晥鏈?/label><input id="expires-${key}" type="date" value="${expiresDate}"></div>
+            <div class="field"><label>濂楅</label><select id="plan-${key}"><option value="trial" ${user.plan === 'trial' ? 'selected' : ''}>璇曠敤</option><option value="paid" ${user.plan === 'paid' ? 'selected' : ''}>姝ｅ紡</option><option value="internal" ${user.plan === 'internal' ? 'selected' : ''}>鍐呴儴</option></select></div>
+            <div class="field"><label>鐘舵€?/label><select id="status-${key}"><option value="active" ${user.status === 'active' ? 'selected' : ''}>鍚敤</option><option value="disabled" ${user.status !== 'active' ? 'selected' : ''}>鍋滅敤</option></select></div>
+            <div class="field"><label>瑙掕壊</label><select id="role-${key}"><option value="user" ${!user.is_admin ? 'selected' : ''}>鐢ㄦ埛</option><option value="admin" ${user.is_admin ? 'selected' : ''}>绠＄悊鍛?/option></select></div>
+          </div>
+          <div class="row-actions" style="margin-top:8px"><button class="btn" type="button" onclick="saveUser(${arg})">淇濆瓨璁剧疆</button></div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function mergeUser(updatedUser) {
+  if (!updatedUser || !updatedUser.account) return;
+  const idx = users.findIndex(item => item.account === updatedUser.account);
+  if (idx >= 0) {
+    users[idx] = {...users[idx], ...updatedUser};
+  } else {
+    users.unshift(updatedUser);
+  }
+  renderUsers();
+}
+
+async function refreshUsersAfterUpdate(updatedUser) {
+  mergeUser(updatedUser);
+  await loadUsers();
+  return users.find(item => item.account === updatedUser.account) || updatedUser;
+}
+
+async function apiFetch(url, options = {}) {
+  const resp = await fetch(url, {
+    credentials: 'include',
+    headers: {'Content-Type': 'application/json', ...(options.headers || {})},
+    ...options
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || data.ok === false) throw new Error(data.message || `璇锋眰澶辫触 ${resp.status}`);
+  return data;
+}
+
+async function ensureAdmin() {
+  try {
+    const data = await apiFetch('/api/auth/me');
+    if (!data.user || !data.user.is_admin) {
+      document.body.innerHTML = '<div class="shell"><section class="hero"><h1>闇€瑕佺鐞嗗憳璐﹀彿</h1><p>璇蜂娇鐢ㄧ鐞嗗憳璐﹀彿鐧诲綍鍚庡啀鎵撳紑鐢ㄦ埛鎺堟潈绠＄悊銆?/p><div class="top-actions"><a class="btn ghost" href="/login.html?next=/admin.html">鍘荤櫥褰?/a><a class="btn ghost" href="/index.html">杩斿洖棣栭〉</a></div></section></div>';
+      return false;
+    }
+    return true;
+  } catch (err) {
+    location.href = '/login.html?next=/admin.html';
+    return false;
+  }
+}
+
+async function loadUsers() {
+  setMessage('listMessage', '');
+  try {
+    const data = await apiFetch('/api/admin/users');
+    users = data.users || [];
+    renderUsers();
+  } catch (err) {
+    setMessage('listMessage', err.message, false);
+  }
+}
+
+function renderAnnouncement(announcement) {
+  currentAnnouncement = announcement || {};
+  document.getElementById('announcementTitle').value = currentAnnouncement.title || '鍒濆鍏憡';
+  document.getElementById('announcementBody').value = currentAnnouncement.body || '閫夎偂浠呬緵鍙傝€冿紝绁濇姇璧勯『鍒╋紒';
+  document.getElementById('announcementLevel').value = currentAnnouncement.level || 'info';
+  document.getElementById('announcementEnabled').value = currentAnnouncement.enabled === false ? 'false' : 'true';
+  const meta = document.getElementById('announcementMeta');
+  if (meta) {
+    meta.textContent = `鍏憡浼氭樉绀哄湪 App 鍜岀綉椤甸《閮紝鐢ㄦ埛鍙复鏃跺叧闂€傛渶鍚庢洿鏂帮細${currentAnnouncement.updated_at || '--'} ${currentAnnouncement.updated_by ? `路 ${currentAnnouncement.updated_by}` : ''}`;
+  }
+}
+
+async function loadAnnouncement() {
+  setMessage('announcementMessage', '');
+  try {
+    const data = await apiFetch('/api/announcement');
+    renderAnnouncement(data.announcement || {});
+  } catch (err) {
+    renderAnnouncement({});
+    setMessage('announcementMessage', err.message, false);
+  }
+}
+
+async function saveAnnouncement() {
+  setMessage('announcementMessage', '');
+  try {
+    const data = await apiFetch('/api/admin/announcement', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: document.getElementById('announcementTitle').value.trim(),
+        body: document.getElementById('announcementBody').value.trim(),
+        level: document.getElementById('announcementLevel').value,
+        enabled: document.getElementById('announcementEnabled').value === 'true'
+      })
+    });
+    renderAnnouncement(data.announcement || {});
+    setMessage('announcementMessage', '鍏憡宸插彂甯?);
+  } catch (err) {
+    setMessage('announcementMessage', err.message, false);
+  }
+}
+
+async function createUser() {
+  setMessage('createMessage', '');
+  const account = document.getElementById('newAccount').value.trim();
+  const password = document.getElementById('newPassword').value;
+  const role = document.getElementById('newRole').value;
+  const plan = document.getElementById('newPlan').value;
+  const date = document.getElementById('newExpires').value || addDays(role === 'admin' ? 3650 : 30);
+  try {
+    await apiFetch('/api/admin/users/create', {
+      method: 'POST',
+      body: JSON.stringify({account, password, role, plan, expires_at: dateToChinaIso(date)})
+    });
+    document.getElementById('newPassword').value = '';
+    setMessage('createMessage', '璐﹀彿宸插垱寤?);
+    await loadUsers();
+  } catch (err) {
+    setMessage('createMessage', err.message, false);
+  }
+}
+
+async function saveUser(account) {
+  setMessage('listMessage', '');
+  const key = domKey(account);
+  const date = document.getElementById(`expires-${key}`).value;
+  if (!date) {
+    setMessage('listMessage', '璇烽€夋嫨鏈夋晥鏈?, false);
+    return;
+  }
+  try {
+    const data = await apiFetch('/api/admin/users/update-license', {
+      method: 'POST',
+      body: JSON.stringify({
+        account,
+        expires_at: dateToChinaIso(date),
+        plan: document.getElementById(`plan-${key}`).value,
+        status: document.getElementById(`status-${key}`).value,
+        role: document.getElementById(`role-${key}`).value
+      })
+    });
+    const updated = await refreshUsersAfterUpdate(data.user);
+    setMessage('listMessage', `${account} 宸蹭繚瀛橈紝鏈夋晥鏈燂細${updated.expires_at || '--'}`);
+  } catch (err) {
+    setMessage('listMessage', err.message, false);
+  }
+}
+
+async function extendUser(account, days) {
+  setMessage('listMessage', '');
+  const user = users.find(item => item.account === account);
+  const base = user && user.expires_at && !user.expired ? new Date(user.expires_at) : new Date();
+  base.setDate(base.getDate() + days);
+  const date = isoToDate(base.toISOString());
+  try {
+    const data = await apiFetch('/api/admin/users/update-license', {
+      method: 'POST',
+      body: JSON.stringify({account, expires_at: dateToChinaIso(date), plan: (user && user.plan) || 'paid', status: 'active'})
+    });
+    const updated = await refreshUsersAfterUpdate(data.user);
+    setMessage('listMessage', `${account} 宸插欢鏈?${days} 澶╋紝鏈夋晥鏈燂細${updated.expires_at || '--'}`);
+  } catch (err) {
+    setMessage('listMessage', err.message, false);
+  }
+}
+
+async function resetDevice(account) {
+  if (!confirm(`纭畾瑙ｇ粦 ${account} 鐨勮澶囧悧锛熻В缁戝悗璇ヨ处鍙烽渶瑕侀噸鏂扮櫥褰曞苟缁戝畾鏂拌澶囥€俙)) return;
+  try {
+    await apiFetch('/api/admin/users/reset-device', {
+      method: 'POST',
+      body: JSON.stringify({account})
+    });
+    setMessage('listMessage', `${account} 宸茶В缁戣澶嘸);
+    await loadUsers();
+  } catch (err) {
+    setMessage('listMessage', err.message, false);
+  }
+}
+
+(async function init() {
+  document.getElementById('newExpires').value = addDays(30);
+  if (await ensureAdmin()) {
+    await Promise.all([loadUsers(), loadAnnouncement()]);
+  }
+})();
+</script>
+<script src="/app_update.js" defer></script>
+</body>
+</html>
+
+

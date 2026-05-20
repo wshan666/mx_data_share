@@ -1,0 +1,3 @@
+﻿public let isCapacitorApp = true
+
+
